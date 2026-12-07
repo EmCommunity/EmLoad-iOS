@@ -57,7 +57,9 @@ final class PairingFileManager: NSObject {
         if let mode = persistedActiveProtocol, hasPairingFile(for: mode) {
             return true
         }
-        return false
+        // EmLoad Desktop can place a pairing file straight into Documents.
+        // Accept it even before any UserDefaults protocol marker exists.
+        return hasPairingFile(for: .rppairing) || hasPairingFile(for: .lockdown)
     }
 
     nonisolated func metadata(for mode: PairingProtocol) -> PairingFileMetadata {
@@ -91,12 +93,34 @@ final class PairingFileManager: NSObject {
         if let targetPreferred, let contents = fetchPairingFile(for: targetPreferred) {
             return contents
         }
-        if let persisted = persistedActiveProtocol {
-            return fetchPairingFile(for: persisted)
+        if let persisted = persistedActiveProtocol, let contents = fetchPairingFile(for: persisted) {
+            return contents
+        }
+        // A file placed by EmLoad Desktop arrives with no UserDefaults marker.
+        for mode in [PairingProtocol.rppairing, .lockdown] {
+            if let contents = fetchPairingFile(for: mode) {
+                return contents
+            }
         }
         return nil
     }
     
+    /// A pairing file placed directly into Documents by EmLoad Desktop has no
+    /// protocol preference stored yet. Adopt it privately so the rest of the app
+    /// uses it, while leaving Pairing File Management free to replace it later.
+    @discardableResult
+    nonisolated func adoptPlacedPairingFile() -> PairingProtocol? {
+        guard !UserDefaults.standard.isPairingReset else { return nil }
+        for mode in [PairingProtocol.rppairing, .lockdown] {
+            if let contents = fetchPairingFile(for: mode), !contents.isEmpty {
+                preferredProtocol = mode
+                persistedActiveProtocol = mode
+                return mode
+            }
+        }
+        return nil
+    }
+
     @discardableResult
     nonisolated func parse(content: String, preferred: PairingProtocol? = nil) throws -> any PairingFile {
         try PairingFileParser.parse(content: content, preferred: preferred)

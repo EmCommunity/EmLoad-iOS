@@ -18,7 +18,7 @@ extension UIApplication
 
 private final class AltIcon: Decodable
 {
-    static let defaultName: String = "Original"
+    static let defaultName: String = "EmLoad"
     
     var name: String
     var imageName: String
@@ -44,18 +44,12 @@ extension AltAppIconsViewController
 {
     private enum Section: String, CaseIterable, Decodable, CodingKeyRepresentable
     {
-        case classic
-        case modern
-//        case gradient
-//        case recessed
+        case emload
         
         var localizedName: String {
             switch self
             {
-            case .classic: return NSLocalizedString("Classic", comment: "")
-            case .modern: return NSLocalizedString("Modern", comment: "")
-//            case .gradient: return NSLocalizedString("Gradient", comment: "")
-//            case .recessed: return NSLocalizedString("Recessed", comment: "")
+            case .emload: return NSLocalizedString("EmLoad", comment: "")
             }
         }
     }
@@ -68,6 +62,7 @@ class AltAppIconsViewController: UICollectionViewController
     private var iconsBySection = [Section: [AltIcon]]()
     
     private var headerRegistration: UICollectionView.SupplementaryRegistration<UICollectionViewListCell>!
+    private var footerRegistration: UICollectionView.SupplementaryRegistration<UICollectionViewListCell>!
     
     private var currentAlternateIconName: String? = UIApplication.shared.alternateIconName
         
@@ -75,7 +70,7 @@ class AltAppIconsViewController: UICollectionViewController
     {
         super.viewDidLoad()
         
-        self.title = NSLocalizedString("Change App Icon", comment: "")
+        self.title = NSLocalizedString("App Icon", comment: "")
         
         let collectionViewLayout = self.makeLayout()
         self.collectionView.collectionViewLayout = collectionViewLayout
@@ -101,6 +96,7 @@ class AltAppIconsViewController: UICollectionViewController
         
         self.collectionView.register(UICollectionViewListCell.self, forCellWithReuseIdentifier: CellContentGenericCellIdentifier)
         self.collectionView.register(UICollectionViewListCell.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: UICollectionView.elementKindSectionHeader)
+        self.collectionView.register(UICollectionViewListCell.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: UICollectionView.elementKindSectionFooter)
                 
         self.headerRegistration = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionHeader) { (headerView, elementKind, indexPath) in
             let section = Section.allCases[indexPath.section]
@@ -110,10 +106,19 @@ class AltAppIconsViewController: UICollectionViewController
             var configuration = UIListContentConfiguration.cell()
             configuration.text = section.localizedName
             configuration.textProperties.font = font
-            configuration.textProperties.color = .white.withAlphaComponent(0.8)
+            configuration.textProperties.color = .secondaryLabel
             headerView.contentConfiguration = configuration
             
             headerView.backgroundConfiguration = .clear()
+        }
+
+        self.footerRegistration = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(elementKind: UICollectionView.elementKindSectionFooter) { (footerView, elementKind, indexPath) in
+            var configuration = UIListContentConfiguration.cell()
+            configuration.text = NSLocalizedString("Icons adapt to Light, Dark, Clear, and Tinted appearances.", comment: "")
+            configuration.textProperties.color = .secondaryLabel
+            configuration.textProperties.font = .preferredFont(forTextStyle: .footnote)
+            footerView.contentConfiguration = configuration
+            footerView.backgroundConfiguration = .clear()
         }
     }
 }
@@ -130,6 +135,7 @@ private extension AltAppIconsViewController
         #endif
         configuration.backgroundColor = .clear
         configuration.headerMode = .supplementary
+        configuration.footerMode = .supplementary
                 
         let layout = UICollectionViewCompositionalLayout.list(using: configuration)
         return layout
@@ -166,7 +172,7 @@ private extension AltAppIconsViewController
 
             if isSelected
             {
-                cell.accessories = [.checkmark(options: .init(tintColor: .white))]
+                cell.accessories = [.checkmark(options: .init(tintColor: .label))]
             }
             else
             {
@@ -185,8 +191,6 @@ private extension AltAppIconsViewController
             }
             cell.backgroundConfiguration = backgroundConfiguration
                         
-            // Ensure text is legible on green background.
-            cell.overrideUserInterfaceStyle = .dark
         }
         
         return dataSource
@@ -197,8 +201,11 @@ extension AltAppIconsViewController
 {
     override func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView
     {
-        let headerView = self.collectionView.dequeueConfiguredReusableSupplementary(using: self.headerRegistration, for: indexPath)
-        return headerView
+        if kind == UICollectionView.elementKindSectionFooter
+        {
+            return self.collectionView.dequeueConfiguredReusableSupplementary(using: self.footerRegistration, for: indexPath)
+        }
+        return self.collectionView.dequeueConfiguredReusableSupplementary(using: self.headerRegistration, for: indexPath)
     }
     
     override func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath)

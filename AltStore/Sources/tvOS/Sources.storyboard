@@ -13,7 +13,7 @@
         <scene sceneID="QxB-Dd-1xC">
             <objects>
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="7We-99-yEv" customClass="ForwardingNavigationController" customModule="SideStore" customModuleProvider="target" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Sources" image="Sources" id="xPv-dc-X4v"/>
+                    <tabBarItem key="tabBarItem" title="EmSources" image="Sources" id="xPv-dc-X4v"/>
                     <toolbarItems/>
                     <simulatedTabBarMetrics key="simulatedBottomBarMetrics"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" largeTitles="YES" id="xWh-1U-u0q" customClass="NavigationBar" customModule="SideStore" customModuleProvider="target">
@@ -147,7 +147,7 @@
         <!--Sources-->
         <scene sceneID="w2v-ek-6dY">
             <objects>
-                <collectionViewController storyboardIdentifier="sourcesViewController" title="Sources" id="Wm7-1O-FkD" customClass="SourcesViewController" customModule="SideStore" customModuleProvider="target" sceneMemberID="viewController">
+                <collectionViewController storyboardIdentifier="sourcesViewController" title="EmSources" id="Wm7-1O-FkD" customClass="SourcesViewController" customModule="SideStore" customModuleProvider="target" sceneMemberID="viewController">
                     <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" alwaysBounceVertical="YES" dataMode="prototypes" id="VJr-nx-7Vh">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -173,7 +173,7 @@
                             <outlet property="delegate" destination="Wm7-1O-FkD" id="UvE-ta-8ir"/>
                         </connections>
                     </collectionView>
-                    <navigationItem key="navigationItem" title="Sources" largeTitleDisplayMode="always" id="Noh-fc-wch">
+                    <navigationItem key="navigationItem" title="EmSources" largeTitleDisplayMode="always" id="Noh-fc-wch">
                         <barButtonItem key="leftBarButtonItem" systemItem="add" id="y96-Ve-1gW">
                             <connections>
                                 <segue destination="i15-Jk-F75" kind="presentation" identifier="addSource" id="FGe-k6-H7c"/>

@@ -63,12 +63,7 @@ public final class AppBootManager {
     public func promptForPairing(on vc: UIViewController) async {
         var isRetry = false
         while true {
-            guard let selectedURL = await withCheckedContinuation({ (continuation: CheckedContinuation<URL?, Never>) in
-                PairingViewController.shared.presentPairingFileAlert(on: vc, isRetry: isRetry) { selectedURL in
-                    debugLog("[AppBootManager] promptForPairing: alert completed with selectedURL: \(selectedURL?.path ?? "nil")")
-                    continuation.resume(returning: selectedURL)
-                }
-            }) else {
+            guard let selectedURL = await PairingViewController.shared.presentEmLoadPairingPrompt(on: vc, isRetry: isRetry) else {
                 debugLog("[AppBootManager] promptForPairing: user skipped or cancelled pairing prompt")
                 break
             }

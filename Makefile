@@ -169,15 +169,15 @@ MARKETING_VERSION ?=
 BUNDLE_ID_SUFFIX ?= 
 # Common build settings for xcodebuild
 COMMON_BUILD_SETTINGS = \
-	-project AltStore.xcodeproj \
-	-scheme SideStore \
+	-project EmLoad.xcodeproj \
+	-scheme EmLoad \
 	-sdk iphoneos \
 	-configuration $(BUILD_CONFIG) \
 	CODE_SIGNING_REQUIRED=NO \
 	AD_HOC_CODE_SIGNING_ALLOWED=YES \
 	CODE_SIGNING_ALLOWED=NO \
 	DEVELOPMENT_TEAM=XYZ0123456 \
-	ORG_IDENTIFIER=com.SideStore
+	ORG_IDENTIFIER=com.emiry
 
 # Append MARKETING_VERSION if it’s not empty (coz otherwise the blank entry becomes override)
 ifneq ($(strip $(MARKETING_VERSION)),)
@@ -192,7 +192,7 @@ endif
 build:
 	@echo ">>>>>>>>> BUILD_CONFIG is set to '$(BUILD_CONFIG)', Building for $(BUILD_CONFIG) mode! <<<<<<<<<<"
 	@echo ""
-	@xcodebuild archive -archivePath ./SideStore \
+	@xcodebuild archive -archivePath ./EmLoad \
 		$(COMMON_BUILD_SETTINGS)
 
 build-and-test:
@@ -247,22 +247,22 @@ sim-boot-check:
 
 clean-build:
 	@echo "Cleaning build artifacts..."
-	@xcodebuild clean -project AltStore.xcodeproj -scheme SideStore
+	@xcodebuild clean -project EmLoad.xcodeproj -scheme EmLoad
 
 fakesign-apps:
-	ldid -SAltStore/Resources/ReleaseEntitlements.plist SideStore.xcarchive/Products/Applications/SideStore.app/SideStore
-	ldid -SAltWidget/Resources/ReleaseEntitlements.plist SideStore.xcarchive/Products/Applications/SideStore.app/PlugIns/AltWidgetExtension.appex/AltWidgetExtension
+	ldid -SAltStore/Resources/ReleaseEntitlements.plist EmLoad.xcarchive/Products/Applications/EmLoad.app/EmLoad
+	ldid -SAltWidget/Resources/ReleaseEntitlements.plist EmLoad.xcarchive/Products/Applications/EmLoad.app/PlugIns/AltWidgetExtension.appex/AltWidgetExtension
 
 fakesign-sidebackup:	
 	@echo ''
 	@echo "fake-signing sidebackup even though it will get resigned, only to retain its entitlements (appGroups)"
-	unzip -q -o SideStore.xcarchive/Products/Applications/SideStore.app/SideBackup.ipa -d SideStore.xcarchive/Products/Applications/SideStore.app/
-	ldid -SSideBackup/SideBackup.entitlements SideStore.xcarchive/Products/Applications/SideStore.app/Payload/SideBackup.app/SideBackup
-	pushd "SideStore.xcarchive/Products/Applications/SideStore.app/"  > /dev/null; \
+	unzip -q -o EmLoad.xcarchive/Products/Applications/EmLoad.app/SideBackup.ipa -d EmLoad.xcarchive/Products/Applications/EmLoad.app/
+	ldid -SSideBackup/SideBackup.entitlements EmLoad.xcarchive/Products/Applications/EmLoad.app/Payload/SideBackup.app/SideBackup
+	pushd "EmLoad.xcarchive/Products/Applications/EmLoad.app/"  > /dev/null; \
 	rm -f     SideBackup.ipa; \
 	zip -r SideBackup.ipa Payload; \
 	popd  > /dev/null
-	@rm -rf SideStore.xcarchive/Products/Applications/SideStore.app/Payload
+	@rm -rf EmLoad.xcarchive/Products/Applications/EmLoad.app/Payload
 
 fakesign: fakesign-apps fakesign-sidebackup				
 
@@ -270,10 +270,10 @@ fakesign: fakesign-apps fakesign-sidebackup
 ipa:
 	@echo ''
 	@echo "fake-signing sidestore"
-	mkdir -p Payload/SideStore.app
-	cp -R SideStore.xcarchive/Products/Applications/SideStore.app/ Payload/SideStore.app/
-	rm -f     SideStore.ipa
-	zip -r SideStore.ipa Payload
+	mkdir -p Payload/EmLoad.app
+	cp -R EmLoad.xcarchive/Products/Applications/EmLoad.app/ Payload/EmLoad.app/
+	rm -f     EmLoad.ipa
+	zip -r EmLoad.ipa Payload
 	rm -rf Payload*/
 
 # Global Variables
@@ -383,5 +383,5 @@ clean-sidebackup:
     #@rm -f AltStore/Resources/SideBackup.ipa
 
 clean: clean-sidebackup
-	@rm -rf SideStore.ipa
+	@rm -rf EmLoad.ipa
 	@rm -rf build/

@@ -14,12 +14,20 @@ public extension FileManager
         #if os(tvOS)
         return self.cachesDirectory
         #else
-        guard let appGroup = Bundle.main.altstoreAppGroup else {
-            return nil
+        if let appGroup = Bundle.main.altstoreAppGroup,
+           let sharedDirectoryURL = self.containerURL(forSecurityApplicationGroupIdentifier: appGroup) {
+            return sharedDirectoryURL
         }
-        
-        let sharedDirectoryURL = self.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
-        return sharedDirectoryURL
+
+        // Sideloaded builds may not carry the App Group entitlement. Use a
+        // private Application Support directory instead of refusing to launch;
+        // widgets simply won't share data in that case.
+        let fallbackURL = self.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("EmLoad", isDirectory: true)
+        if let fallbackURL {
+            try? self.createDirectory(at: fallbackURL, withIntermediateDirectories: true, attributes: nil)
+        }
+        return fallbackURL
         #endif
     }
     

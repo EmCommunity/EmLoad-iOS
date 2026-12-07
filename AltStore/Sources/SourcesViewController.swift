@@ -50,7 +50,7 @@ final class SourcesViewController: UICollectionViewController
         #endif
 
         // Set title
-        navigationItem.title = "Sources"
+        navigationItem.title = "EmSources"
         navigationController?.navigationBar.layoutMargins.left = 20
         
         let layout = self.makeLayout()
@@ -85,6 +85,7 @@ final class SourcesViewController: UICollectionViewController
             self?.performSegue(withIdentifier: "addSource", sender: nil)
         })
         self.placeholderViewButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
+        self.placeholderViewButton.tintColor = .systemBlue
         self.placeholderView.stackView.spacing = 15
         self.placeholderView.stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 15, leading: 15, bottom: 15, trailing: 15)
         self.placeholderView.stackView.isLayoutMarginsRelativeArrangement = true
@@ -194,6 +195,8 @@ private extension SourcesViewController
         // TODO: @mahee96: Need implementation to keep SideStore-Official source always on top
         let fetchRequest = Source.fetchRequest() as NSFetchRequest<Source>
         fetchRequest.returnsObjectsAsFaults = false
+        // The legacy SideStore official source is not offered by default.
+        fetchRequest.predicate = NSPredicate(format: "%K != %@", #keyPath(Source.identifier), Source.altStoreIdentifier)
         fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \Source.name, ascending: true),
                                         
                                         // Can't sort by URLs or else app will crash.

@@ -103,23 +103,6 @@ make build fakesign ipa
 
 ## Contribution and Communication Rules
 
-### Contributor LLM usage restrictions
-
-- Contributors must declare whether they used LLMs.
-- Long-time contributors may use LLMs for auto completion, templating or
-  boilerplate, or partial code generation, subject to the restrictions below.
-- New contributors must not use LLMs to generate any content that appears in
-  their contribution.
-- Contributors must not use LLMs for full code generation.
-- Contributors must be able to fully explain their contribution and their
-  implementation decisions without LLM assistance.
-- Contributions from people who falsely state their LLM usage will be refused.
-
-Before generating contribution content, establish whether the contributor is
-new or long-time. If that is unknown, provide guidance until it is established.
-Permission for limited LLM use does not override the communication restrictions
-below.
-
 ### No automated posting on GitHub
 
 Agents **must not** use GitHub or any GitHub API, CLI, or web UI automation to:

@@ -110,10 +110,18 @@ public extension NewsItem
                                         NSSortDescriptor(keyPath: \NewsItem.sortIndex, ascending: true),
                                         NSSortDescriptor(keyPath: \NewsItem.sourceIdentifier, ascending: true)]
         
+        // Hide obsolete release notes and error reports by default.
+        let hiddenTitles = ["SideStore 0.6.4"]
+        var predicates: [NSPredicate] = [
+            NSPredicate(format: "NOT (%K IN %@)", #keyPath(NewsItem.title), hiddenTitles),
+            NSPredicate(format: "NOT (%K BEGINSWITH[c] %@)", #keyPath(NewsItem.title), "Error")
+        ]
+        
         if let source
         {
-            fetchRequest.predicate = NSPredicate(format: "%K == %@", #keyPath(NewsItem.source), source)
+            predicates.append(NSPredicate(format: "%K == %@", #keyPath(NewsItem.source), source))
         }
+        fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
         
         return fetchRequest
     }

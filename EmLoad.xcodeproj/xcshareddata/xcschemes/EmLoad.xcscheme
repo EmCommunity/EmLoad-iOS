@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "BF58047A246A28F7008AE704"
-               BuildableName = "SideBackup.app"
-               BlueprintName = "SideBackup"
-               ReferencedContainer = "container:AltStore.xcodeproj">
+               BlueprintIdentifier = "BFD247692284B9A500981D42"
+               BuildableName = "EmLoad.app"
+               BlueprintName = "EmLoad"
+               ReferencedContainer = "container:EmLoad.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -27,8 +27,30 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      shouldAutocreateTestPlan = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES">
+      <TestPlans>
+         <TestPlanReference
+            reference = "container:SideStore/Tests/SideStoreTests.xctestplan"
+            default = "YES">
+         </TestPlanReference>
+      </TestPlans>
+      <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A8E2DB202D684CBD009E5D31"
+               BuildableName = "UITests.xctest"
+               BlueprintName = "UITests"
+               ReferencedContainer = "container:EmLoad.xcodeproj">
+            </BuildableReference>
+            <SelectedTests>
+               <Test
+                  Identifier = "UITests/testExample()">
+               </Test>
+            </SelectedTests>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -44,10 +66,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "BF58047A246A28F7008AE704"
-            BuildableName = "SideBackup.app"
-            BlueprintName = "SideBackup"
-            ReferencedContainer = "container:AltStore.xcodeproj">
+            BlueprintIdentifier = "BFD247692284B9A500981D42"
+            BuildableName = "EmLoad.app"
+            BlueprintName = "EmLoad"
+            ReferencedContainer = "container:EmLoad.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -91,10 +113,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "BF58047A246A28F7008AE704"
-            BuildableName = "SideBackup.app"
-            BlueprintName = "SideBackup"
-            ReferencedContainer = "container:AltStore.xcodeproj">
+            BlueprintIdentifier = "BFD247692284B9A500981D42"
+            BuildableName = "EmLoad.app"
+            BlueprintName = "EmLoad"
+            ReferencedContainer = "container:EmLoad.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

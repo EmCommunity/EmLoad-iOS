@@ -63,7 +63,16 @@ class UpdateKnownSourcesOperation: OperationLogging
         }
         
         let decoded = try Foundation.JSONDecoder().decode(Response.self, from: data)
-        let sources = (defaultSources: decoded.defaultSources ?? [], blocked: decoded.blocked ?? [])
+
+        // Don't add the legacy SideStore official source to new installations.
+        let officialIdentifiers = ["com.sidestoreapps.community", "io.sidestore.example"]
+        let defaults = (decoded.defaultSources ?? []).filter { source in
+            if officialIdentifiers.contains(source.identifier) { return false }
+            if let url = source.sourceURL?.absoluteString.lowercased(),
+               url.contains("sidestore.io/apps-v2.json") { return false }
+            return true
+        }
+        let sources = (defaultSources: defaults, blocked: decoded.blocked ?? [])
         
         // Cache sources
         UserDefaults.standard.recommendedSources = sources.defaultSources

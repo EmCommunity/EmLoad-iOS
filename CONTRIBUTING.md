@@ -37,7 +37,7 @@ This guide assumes you:
 4. **(Development only)** Change the value for `ALTDeviceID` in the Info.plist to your device's UDID. Normally, SideServer embeds the device's UDID in SideStore's Info.plist during installation. When
    running through Xcode you'll need to set the value yourself or else SideStore won't resign (or even install) apps for the proper device. You can achieve this by changing a few things to be able to
    build and use SideStore.
-5. Finally, open `AltStore.xcodeproj` in Xcode.
+5. Finally, open `EmLoad.xcodeproj` in Xcode.
 
 Next, make and test your changes. Then, commit and push your changes using git and make a pull request.
 
@@ -87,7 +87,7 @@ Examples:
     # stable debug build
     export BUILD_CONFIG=Debug;make build fakesign ipa
 ```
-By default sidestore will build for its default bundleIdentifier `com.SideStore.SideStore` but if you need to set a custom bundleID for commandline builds, once can do so by exporting `BUNDLE_ID_SUFFIX` env var  
+By default sidestore will build for its default bundleIdentifier `com.emiry.EmLoad` but if you need to set a custom bundleID for commandline builds, once can do so by exporting `BUNDLE_ID_SUFFIX` env var  
 ```sh
     # stable release build
     export BUNDLE_ID_SUFFIX=XYZ0123456;make build fakesign ipa

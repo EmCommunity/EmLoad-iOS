@@ -545,7 +545,7 @@
         <scene sceneID="nhh-BJ-XiT">
             <objects>
                 <navigationController automaticallyAdjustsScrollViewInsets="NO" id="3Ew-ox-i4n" customClass="ForwardingNavigationController" customModule="SideStore" customModuleProvider="target" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="My Apps" image="MyApps" id="4gT-9u-k7y">
+                    <tabBarItem key="tabBarItem" title="Library" image="MyApps" id="4gT-9u-k7y">
                         <color key="badgeColor" name="Primary"/>
                     </tabBarItem>
                     <toolbarItems/>
@@ -713,7 +713,7 @@
                             <outlet property="delegate" destination="hv7-Ar-voT" id="1PN-pf-cZK"/>
                         </connections>
                     </collectionView>
-                    <navigationItem key="navigationItem" title="My Apps" id="zLJ-Cg-ijh">
+                    <navigationItem key="navigationItem" title="Library" id="zLJ-Cg-ijh">
                         <barButtonItem key="leftBarButtonItem" systemItem="add" id="4MN-JN-Knh">
                             <connections>
                                 <action selector="sideloadApp:" destination="hv7-Ar-voT" id="Tjv-oi-2H0"/>
@@ -920,7 +920,7 @@
         <scene sceneID="Vzf-tb-LIH">
             <objects>
                 <viewControllerPlaceholder storyboardName="Sources" id="HCK-G6-KdY" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Item" id="Q7y-bi-ncT"/>
+                    <tabBarItem key="tabBarItem" title="EmSources" id="Q7y-bi-ncT"/>
                 </viewControllerPlaceholder>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="VTd-he-VYb" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>

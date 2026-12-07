@@ -17,10 +17,12 @@ private extension Color {
 
 struct PairingFileManagementView: View {
     @StateObject private var viewModel = PairingFileManagementViewModel()
+    @State private var showEmLoadPairing = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                emLoadPairingSection
                 activeProtocolSection
                 pairingFilesSection
                 pairingMethodsSection
@@ -43,6 +45,11 @@ struct PairingFileManagementView: View {
                     Image(systemName: viewModel.isGlobalHideActive ? "eye.slash" : "eye")
                 }
                 .accessibilityLabel("Toggle Sensitive Information")
+            }
+        }
+        .sheet(isPresented: $showEmLoadPairing) {
+            EmLoadPairingPromptView(isRetry: false) { _ in
+                showEmLoadPairing = false
             }
         }
         .onAppear {
@@ -90,6 +97,43 @@ struct PairingFileManagementView: View {
                 )
             }
         }
+    }
+
+    private var emLoadPairingSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("EmLoad Pairing", systemImage: "link.circle.fill")
+                .font(.headline)
+                .foregroundStyle(.primary)
+
+            Text("Pair this device with EmLoad Desktop on your Mac to import a private pairing file.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            SwiftUI.Button {
+                showEmLoadPairing = true
+            } label: {
+                HStack {
+                    Label(UserDefaults.standard.didPairWithEmLoadDesktop ? "Paired with EmLoad Desktop" : "Pair with EmLoad Desktop", systemImage: "desktopcomputer")
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.vertical, 10)
+                .padding(.horizontal, 14)
+                .background(Color.accentColor.opacity(0.18), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
+
+            if UserDefaults.standard.didPairWithEmLoadDesktop {
+                Text("EmLoad will not ask to pair again on launch.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var activeProtocolSection: some View {

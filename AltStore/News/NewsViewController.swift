@@ -53,6 +53,7 @@ class NewsViewController: UICollectionViewController
     // Cache
     private var cachedCellSizes = [String: CGSize]()
     private var cancellables = Set<AnyCancellable>()
+    private var emLoadReleases: [EmLoadRelease] = []
     
     init?(source: Source?, coder: NSCoder)
     {
@@ -100,6 +101,13 @@ class NewsViewController: UICollectionViewController
         
         self.collectionView.register(NewsCollectionViewCell.nib, forCellWithReuseIdentifier: CellContentGenericCellIdentifier)
         self.collectionView.register(AppBannerFooterView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "AppBanner")
+
+        // Home shows the latest EmLoad releases above the news feed.
+        if self.source == nil
+        {
+            self.collectionView.register(EmLoadUpdatesHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "EmLoadUpdates")
+            self.loadEmLoadUpdates()
+        }
         
         #if !os(tvOS)
         self.registerForPreviewing(with: self, sourceView: self.collectionView)
@@ -161,7 +169,32 @@ private extension NewsViewController
             }
             .store(in: &self.cancellables)
     }
+
+    func loadEmLoadUpdates()
+    {
+        guard self.source == nil else { return }
+
+        Task { [weak self] in
+            let releases = try? await EmLoadUpdatesFetcher.fetch()
+            await MainActor.run {
+                guard let self else { return }
+                self.emLoadReleases = releases ?? []
+                UIView.performWithoutAnimation {
+                    self.collectionView.reloadData()
+                }
+            }
+        }
+    }
     
+    static func displayText(_ text: String) -> String {
+        var result = text
+        result = result.replacingOccurrences(of: "Welcome to SideStore!", with: "Welcome to EmLoad!")
+        result = result.replacingOccurrences(of: "Welcome to SideStore", with: "Welcome to EmLoad")
+        result = result.replacingOccurrences(of: "SideStore is currently pre-release software.", with: "EmLoad is currently pre-release software.")
+        result = result.replacingOccurrences(of: "SideStore is currently pre-release", with: "EmLoad is currently pre-release")
+        return result
+    }
+
     func makeDataSource() -> FetchedResultsCollectionViewPrefetchingDataSource<NewsItem, UIImage>
     {
         let fetchRequest = NewsItem.sortedFetchRequest(for: self.source)
@@ -179,9 +212,8 @@ private extension NewsViewController
             cell.contentView.layoutMargins.left = self.view.layoutMargins.left
             cell.contentView.layoutMargins.right = self.view.layoutMargins.right
             
-            cell.titleLabel.text = newsItem.title
-            cell.captionLabel.text = newsItem.caption
-            cell.contentBackgroundView.backgroundColor = newsItem.tintColor
+            cell.titleLabel.text = Self.displayText(newsItem.title)
+            cell.captionLabel.text = Self.displayText(newsItem.caption)
             
             cell.imageView.image = nil
             
@@ -230,6 +262,8 @@ private extension NewsViewController
     
     @objc func updateSources()
     {
+        self.loadEmLoadUpdates()
+
         AppManager.shared.updateAllSources() { result in
             #if !os(tvOS)
             self.collectionView.refreshControl?.endRefreshing()
@@ -392,6 +426,14 @@ extension NewsViewController
     {
         let newsItem = self.dataSource.item(at: indexPath)
         
+        // The welcome card points at the old documentation page; redirect it
+        // to the EmCommunity GitHub profile instead.
+        if Self.displayText(newsItem.title).hasPrefix("Welcome to EmLoad")
+        {
+            self.openWebURL(AppConstants.URLs.emCommunityGitHub, preferredTintColor: .systemBlue)
+            return
+        }
+        
         if let externalURL = newsItem.externalURL
         {
             self.openWebURL(externalURL, preferredTintColor: newsItem.tintColor)
@@ -405,6 +447,18 @@ extension NewsViewController
     
     override func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView
     {
+        if kind == UICollectionView.elementKindSectionHeader
+        {
+            let headerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "EmLoadUpdates", for: indexPath) as! EmLoadUpdatesHeaderView
+            headerView.layoutMargins.left = self.view.layoutMargins.left
+            headerView.layoutMargins.right = self.view.layoutMargins.right
+            headerView.configure(with: self.emLoadReleases)
+            headerView.onOpenRelease = { [weak self] release in
+                self?.openWebURL(release.htmlURL, preferredTintColor: .systemBlue)
+            }
+            return headerView
+        }
+
         let item = self.dataSource.item(at: indexPath)
         
         let footerView = collectionView.dequeueReusableSupplementaryView(ofKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "AppBanner", for: indexPath) as! AppBannerFooterView
@@ -435,6 +489,12 @@ extension NewsViewController
 
 extension NewsViewController: UICollectionViewDelegateFlowLayout
 {
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize
+    {
+        guard section == 0, self.source == nil else { return .zero }
+        return CGSize(width: collectionView.bounds.width, height: 200)
+    }
+
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize
     {        
         let item = self.dataSource.item(at: indexPath)

@@ -110,6 +110,13 @@ public actor AnisetteConfigManager {
         }
     }
     
+    /// Normalize client info saved by older builds: GSA returns HTTP 503 for
+    /// `<macOS; …>`, so rewrite it to the label Apple still accepts.
+    /// Needs proper testing.
+    private nonisolated func sanitizedClientInfo(_ value: String) -> String {
+        value.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;")
+    }
+
     public func loadConfig() -> AnisetteConfig {
         let ud = UserDefaults.standard
         let udClientInfo   = ud.customAnisetteClientInfo
@@ -141,7 +148,7 @@ public actor AnisetteConfigManager {
         let resolvedRoutingInfo  = (udRoutingInfo?.isEmpty == false ? udRoutingInfo : fileConfig?.customRoutingInfo)
 
         return AnisetteConfig(
-            clientInfo: resolvedClientInfo,
+            clientInfo: sanitizedClientInfo(resolvedClientInfo),
             userAgent: resolvedUserAgent,
             customDeviceID: resolvedDeviceID,
             customLocalUserID: resolvedLocalUserID,
@@ -156,7 +163,7 @@ public actor AnisetteConfigManager {
     public func makeRequestHeaders() -> AnisetteRequestHeaders {
         let config = loadConfig()
         return AnisetteRequestHeaders().with {
-            $0.clientInfo = config.clientInfo.isEmpty ? AppConstants.Anisette.defaultClientInfo : config.clientInfo
+            $0.clientInfo = sanitizedClientInfo(config.clientInfo.isEmpty ? AppConstants.Anisette.defaultClientInfo : config.clientInfo)
             $0.userAgent  = config.userAgent.isEmpty ? AppConstants.Anisette.defaultUserAgent : config.userAgent
             if let customLU = config.customLocalUserID, !customLU.isEmpty { $0.localUserID = customLU }
             if let customDev = config.customDeviceID, !customDev.isEmpty { $0.deviceID = customDev }

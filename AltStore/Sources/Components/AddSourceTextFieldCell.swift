@@ -45,10 +45,15 @@ class AddSourceTextFieldCell: UICollectionViewCell
         #else
         let blurEffect = UIBlurEffect(style: .regular)
         #endif
-        self.backgroundEffectView = UIVisualEffectView(effect: blurEffect)
+        // Liquid Glass on iOS 26+, material blur on older versions.
+        if #available(iOS 26.0, *) {
+            self.backgroundEffectView = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+        } else {
+            self.backgroundEffectView = UIVisualEffectView(effect: blurEffect)
+        }
         self.backgroundEffectView.translatesAutoresizingMaskIntoConstraints = false
         self.backgroundEffectView.clipsToBounds = true
-        self.backgroundEffectView.backgroundColor = .altPrimary
+        self.backgroundEffectView.backgroundColor = .clear
         
         let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .bold)
         let image = UIImage(systemName: "link", withConfiguration: config)?.withRenderingMode(.alwaysTemplate)

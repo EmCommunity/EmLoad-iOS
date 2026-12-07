@@ -23,6 +23,7 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
         self.button = UIButton(type: .system)
         self.button.translatesAutoresizingMaskIntoConstraints = false
         self.button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        self.button.tintColor = .systemBlue
         
         super.init(frame: frame)
         

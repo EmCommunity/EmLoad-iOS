@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import SwiftUI
 import UniformTypeIdentifiers
 import MinimuxerCommon
 
@@ -14,6 +15,20 @@ final class PairingViewController: NSObject {
     static let shared = PairingViewController()
 
     private var completion: ((URL?) -> Void)?
+
+    @MainActor
+    func presentEmLoadPairingPrompt(on vc: UIViewController, isRetry: Bool) async -> URL? {
+        await withCheckedContinuation { continuation in
+            let view = EmLoadPairingPromptView(isRetry: isRetry) { url in
+                vc.dismiss(animated: true) {
+                    continuation.resume(returning: url)
+                }
+            }
+            let hostingController = UIHostingController(rootView: view)
+            hostingController.modalPresentationStyle = .fullScreen
+            vc.present(hostingController, animated: true)
+        }
+    }
 
     @MainActor
     func presentPairingFileAlert(on vc: UIViewController, isRetry: Bool, completion: ((URL?) -> Void)? = nil) {

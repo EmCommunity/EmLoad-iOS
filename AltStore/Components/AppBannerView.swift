@@ -107,6 +107,13 @@ class AppBannerView: NibView
         
         self.stackView.isLayoutMarginsRelativeArrangement = true
         self.stackView.preservesSuperviewLayoutMargins = true
+        
+        // Cards use Liquid Glass on iOS 26+, with a material blur fallback.
+        if #available(iOS 26.0, *) {
+            self.backgroundEffectView.effect = UIGlassEffect(style: .regular)
+        } else {
+            self.backgroundEffectView.effect = UIBlurEffect(style: .systemChromeMaterial)
+        }
     }
     
     override func tintColorDidChange()
@@ -374,6 +381,14 @@ private extension AppBannerView
         let tintColor = self.originalTintColor ?? self.tintColor
         self.subtitleLabel.textColor = tintColor
         
+        // Neutral, label-colored text on glass for both card styles.
+        #if !os(tvOS)
+        let textVibrancyEffect = UIVibrancyEffect(blurEffect: UIBlurEffect(style: .systemChromeMaterial), style: .secondaryLabel)
+        #else
+        let textVibrancyEffect = UIVibrancyEffect(blurEffect: UIBlurEffect(style: .dark))
+        #endif
+        self.vibrancyView.effect = textVibrancyEffect
+        
         switch self.style
         {
         case .app:
@@ -383,41 +398,29 @@ private extension AppBannerView
             self.iconImageView.style = .icon
             
             self.titleLabel.textColor = .label
+            self.subtitleLabel.textColor = tintColor
             
             self.button.style = .pill
             
-            self.backgroundEffectView.contentView.backgroundColor = UIColor(resource: .blurTint)
-            self.backgroundEffectView.backgroundColor = tintColor
+            // Let the glass provide the card material instead of a solid tint.
+            self.backgroundEffectView.contentView.backgroundColor = .clear
+            self.backgroundEffectView.backgroundColor = .clear
             
         case .source:
             self.directionalLayoutMargins.trailing = 20
             
+            // Recommended sources keep their circular icons.
             self.iconImageViewHeightConstraint.constant = 44
             self.iconImageView.style = .circular
             
-            self.titleLabel.textColor = .white
+            self.titleLabel.textColor = .label
+            self.subtitleLabel.textColor = .secondaryLabel
             
             self.button.style = .custom
             
-            self.backgroundEffectView.contentView.backgroundColor = tintColor?.adjustedForDisplay
-            self.backgroundEffectView.backgroundColor = nil
-            
-            #if !os(tvOS)
-            if let tintColor, tintColor.isTooBright
-            {
-                let textVibrancyEffect = UIVibrancyEffect(blurEffect: .init(style: .systemChromeMaterialLight), style: .fill)
-                self.vibrancyView.effect = textVibrancyEffect
-            }
-            else
-            {
-                // Thinner == more dull
-                let textVibrancyEffect = UIVibrancyEffect(blurEffect: .init(style: .systemThinMaterialDark), style: .secondaryLabel)
-                self.vibrancyView.effect = textVibrancyEffect
-            }
-            #else
-            let textVibrancyEffect = UIVibrancyEffect(blurEffect: UIBlurEffect(style: .dark))
-            self.vibrancyView.effect = textVibrancyEffect
-            #endif
+            // No more per-source solid colors — the card is liquid glass.
+            self.backgroundEffectView.contentView.backgroundColor = .clear
+            self.backgroundEffectView.backgroundColor = .clear
         }
     }
 }

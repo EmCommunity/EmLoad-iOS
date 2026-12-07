@@ -68,8 +68,10 @@ public enum AppConstants {
         public static let defaultODAMetadataURL       = URL(string: "https://zzz.haus/oda.json")!
         public static var defaultODAMetadataURLString: String { defaultODAMetadataURL.absoluteString }
 
-        // Proxied from upstream SideSign
-        public static let defaultClientInfo           = Constants.Anisette.defaultClientInfo
+        // Apple's GSA edge rejects `<macOS; …>` in X-Mme-Client-Info with a 503
+        // since 2026-11-20. Upstream AnisetteKit still has the old label, so pin
+        // the working one here. Needs proper testing with a real Apple ID.
+        public static let defaultClientInfo           = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
         public static let defaultUserAgent            = Constants.Anisette.defaultUserAgent
 
         public enum URLs {
@@ -142,6 +144,7 @@ public enum AppConstants {
         public static let sideStoreGitHub           = URL(string: "https://github.com/SideStore")!
         public static let sideStoreIssues           = URL(string: "https://github.com/SideStore/SideStore/issues")!
         public static let sideStoreDiscord          = URL(string: "https://discord.gg/sidestore-949183273383395328")!
+        public static let emCommunityGitHub         = URL(string: "https://github.com/EmCommunity")!
     }
 
     public enum Minimuxer {

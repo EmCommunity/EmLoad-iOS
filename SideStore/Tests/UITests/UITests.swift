@@ -300,10 +300,10 @@ private extension UITests {
     
     private func performBulkAddingRecommendedSources(for app: XCUIApplication) throws {
         // Navigate to the Sources screen and open the Add Source view.
-        let srcTab = app.tabBars["Tab Bar"].buttons["Sources"]
+        let srcTab = app.tabBars["Tab Bar"].buttons["EmSources"]
         _ =  srcTab.waitForExistence(timeout: 0.5)
         srcTab.tap()
-        let srcAdd = app.navigationBars["Sources"].buttons["Add"]
+        let srcAdd = app.navigationBars["EmSources"].buttons["Add"]
         _ = srcAdd.waitForExistence(timeout: 0.5)
         srcAdd.tap()
 
@@ -343,10 +343,10 @@ private extension UITests {
             https://bit.ly/Quantumsource
         """.trimmedIndentation
         
-        let srcTab = app.tabBars["Tab Bar"].buttons["Sources"]
+        let srcTab = app.tabBars["Tab Bar"].buttons["EmSources"]
         _ =  srcTab.waitForExistence(timeout: 0.5)
         srcTab.tap()
-        let srcAdd = app.navigationBars["Sources"].buttons["Add"]
+        let srcAdd = app.navigationBars["EmSources"].buttons["Add"]
         _ = srcAdd.waitForExistence(timeout: 0.5)
         srcAdd.tap()
 
@@ -394,10 +394,10 @@ private extension UITests {
     
     private func performRepeatabilityForStagingRecommendedSources(for app: XCUIApplication) throws {
         // Navigate to the Sources screen and open the Add Source view.
-        let srcTab = app.tabBars["Tab Bar"].buttons["Sources"]
+        let srcTab = app.tabBars["Tab Bar"].buttons["EmSources"]
         srcTab.tap()
         _ =  srcTab.waitForExistence(timeout: 0.5)
-        let srcAdd = app.navigationBars["Sources"].buttons["Add"]
+        let srcAdd = app.navigationBars["EmSources"].buttons["Add"]
         srcAdd.tap()
         _ = srcAdd.waitForExistence(timeout: 0.5)
 
@@ -430,10 +430,10 @@ private extension UITests {
             https://bit.ly/40Isul6
         """.trimmedIndentation
         
-        let srcTab = app.tabBars["Tab Bar"].buttons["Sources"]
+        let srcTab = app.tabBars["Tab Bar"].buttons["EmSources"]
         _ =  srcTab.waitForExistence(timeout: 0.5)
         srcTab.tap()
-        let srcAdd = app.navigationBars["Sources"].buttons["Add"]
+        let srcAdd = app.navigationBars["EmSources"].buttons["Add"]
         _ = srcAdd.waitForExistence(timeout: 0.5)
         srcAdd.tap()
 

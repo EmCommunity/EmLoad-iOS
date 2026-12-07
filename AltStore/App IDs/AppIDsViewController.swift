@@ -99,6 +99,9 @@ private extension AppIDsViewController
                         
             cell.bannerView.iconImageView.isHidden = true
             cell.bannerView.button.isIndicatingActivity = false
+            // Keep expiration pills legible against the dark theme: PillButton
+            // derives its background from tintColor and always draws white text.
+            cell.bannerView.button.tintColor = .black
             
             cell.bannerView.buttonLabel.text = NSLocalizedString("Expires in", comment: "")
             

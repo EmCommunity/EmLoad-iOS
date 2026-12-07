@@ -12,16 +12,16 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
 
     override func execute(parentProgress: Progress?) async throws -> URL? {
         let startTime = CFAbsoluteTimeGetCurrent()
-        debugLog("[CacheAppOperation] execute() started")
+        EmLoad.debugLog("[CacheAppOperation] execute() started")
         defer {
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
-            debugLog("[CacheAppOperation] execute() took: \(String(format: "%.3fs", elapsed))")
+            EmLoad.debugLog("[CacheAppOperation] execute() took: \(String(format: "%.3fs", elapsed))")
         }
         try await super.executePreconditionCheck(parentProgress: parentProgress)
         self.setProgress(10)
 
         guard let appBundle = context.targetAppBundle else {
-            debugLog("[CacheAppOperation] context.appBundle is nil")
+            EmLoad.debugLog("[CacheAppOperation] context.appBundle is nil")
             self.setProgress(100)
             return nil
         }
@@ -43,10 +43,10 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
         if !FileManager.default.fileExists(atPath: targetFileURL.path) {
             let parentDir = targetFileURL.deletingLastPathComponent()
             try FileManager.default.createDirectory(at: parentDir, withIntermediateDirectories: true, attributes: nil)
-            SideStore.debugLog("[CacheAppOperation] Caching app bundle for signature \(signature) to \(targetFileURL.path)")
+            EmLoad.debugLog("[CacheAppOperation] Caching app bundle for signature \(signature) to \(targetFileURL.path)")
             try FileManager.default.copyItem(at: bundleURL, to: targetFileURL, shouldReplace: true)
         } else {
-            SideStore.debugLog("[CacheAppOperation] Payload already cached for signature \(signature), skipping copy.")
+            EmLoad.debugLog("[CacheAppOperation] Payload already cached for signature \(signature), skipping copy.")
         }
 
         return (signature, targetFileURL)
@@ -65,11 +65,11 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
                     let resourceValues = try payloadDir.resourceValues(forKeys: [.isDirectoryKey, .nameKey])
                     guard let isDirectory = resourceValues.isDirectory, let signature = resourceValues.name else { continue }
                     if isDirectory && !activeSignatures.contains(signature) {
-                        SideStore.debugLog("[CacheAppOperation] DELETING UNUSED CACHED PAYLOAD: \(signature)")
+                        EmLoad.debugLog("[CacheAppOperation] DELETING UNUSED CACHED PAYLOAD: \(signature)")
                         try FileManager.default.removeItem(at: payloadDir)
                     }
                 } catch {
-                    SideStore.debugLog("[CacheAppOperation] Failed to remove cached payload directory: \(error)")
+                    EmLoad.debugLog("[CacheAppOperation] Failed to remove cached payload directory: \(error)")
                 }
             }
         }
@@ -88,15 +88,15 @@ final class CacheAppOperation: BasePipelineOperation<InstallAppOperationContext,
                     if bundleID == "Payloads" { continue }
                     
                     if isDirectory && !activeBundleIDs.contains(bundleID) && !isActivelyManaging(bundleID) {
-                        SideStore.debugLog("[CacheAppOperation] DELETING CACHED APP: \(bundleID)")
+                        EmLoad.debugLog("[CacheAppOperation] DELETING CACHED APP: \(bundleID)")
                         try FileManager.default.removeItem(at: appDirectory)
                     }
                 } catch {
-                    SideStore.debugLog("[CacheAppOperation] Failed to remove cached app directory: \(error)")
+                    EmLoad.debugLog("[CacheAppOperation] Failed to remove cached app directory: \(error)")
                 }
             }
         } catch {
-            SideStore.debugLog("[CacheAppOperation] Failed to remove cached apps: \(error)")
+            EmLoad.debugLog("[CacheAppOperation] Failed to remove cached apps: \(error)")
         }
     }
 }
